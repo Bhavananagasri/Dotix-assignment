@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Webhook Test Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        .success { color: green; }
+        .error { color: red; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🪝 Webhook Test Dashboard</h1>
+    
+    <div class="section">
+        <h2>Test Job Completion</h2>
+        <button onclick="completeJob(1)">Complete Job 1 (bhavana)</button>
+        <button onclick="completeJob(2)">Complete Job 2 (bhavana naga sri)</button>
+        <button onclick="completeJob(3)">Complete Job 3 (mulya)</button>
+        <div id="completion-result"></div>
+    </div>
+    
+    <div class="section">
+        <h2>Check Received Webhooks</h2>
+        <button onclick="checkWebhooks()">Check Webhooks</button>
+        <button onclick="clearWebhooks()">Clear Webhooks</button>
+        <div id="webhooks-result"></div>
+    </div>
+    
+    <div class="section">
+        <h2>Current Job Status</h2>
+        <button onclick="checkJobs()">Check Jobs</button>
+        <div id="jobs-result"></div>
+    </div>
+
+    <script>
+        async function completeJob(jobId) {
+            const result = document.getElementById('completion-result');
+            try {
+                const response = await fetch(`/test/complete-job/${jobId}`, { method: 'POST' });
+                const data = await response.json();
+                result.innerHTML = `<div class="success">✅ ${data.message}</div><pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function checkWebhooks() {
+            const result = document.getElementById('webhooks-result');
+            try {
+                const response = await fetch('/webhook/test');
+                const data = await response.json();
+                result.innerHTML = `<h3>Received Webhooks (${data.total})</h3><pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function clearWebhooks() {
+            const result = document.getElementById('webhooks-result');
+            try {
+                const response = await fetch('/webhook/test', { method: 'DELETE' });
+                const data = await response.json();
+                result.innerHTML = `<div class="success">✅ ${data.message}</div>`;
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+        
+        async function checkJobs() {
+            const result = document.getElementById('jobs-result');
+            try {
+                const response = await fetch('/jobs');
+                const data = await response.json();
+                result.innerHTML = `<h3>Current Jobs</h3><pre>${JSON.stringify(data, null, 2)}</pre>`;
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ Error: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
